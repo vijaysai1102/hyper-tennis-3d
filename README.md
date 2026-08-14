@@ -1,11 +1,15 @@
 # 🎾 Hyper Tennis 3D - Ultra-Realistic WebGL Tennis Simulation
 
+[![Live Demo](https://img.shields.io/badge/🎮%20Play%20Live%20Demo-hyper--tennis--3d.vercel.app-success?style=for-the-badge&logo=vercel)](https://hyper-tennis-3d.vercel.app/)
+
 [![Three.js](https://img.shields.io/badge/Three.js-r128-black?style=flat-square&logo=three.js)](https://threejs.org/)
 [![WebGL](https://img.shields.io/badge/WebGL-2.0-red?style=flat-square&logo=webgl)](https://www.khronos.org/webgl/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?style=flat-square&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 An ultra-realistic 3D browser-based tennis game powered by Three.js and custom aerodynamic Magnus spin physics. Experience Grand Slam tournament play across world-famous stadiums with high-IQ AI opponents, full 360° stadium grandstands with over 460 distinct 3D spectators, official chair umpires, ball kids, and real-time Hawk-Eye electronic line review.
+
+👉 **Play Now in Browser:** **[https://hyper-tennis-3d.vercel.app/](https://hyper-tennis-3d.vercel.app/)**
 
 ---
 
@@ -48,7 +52,11 @@ An ultra-realistic 3D browser-based tennis game powered by Three.js and custom a
 
 ## 🚀 Getting Started
 
-### Play Locally
+### 🌐 Play Online
+No installation required! Play immediately at:
+👉 **[https://hyper-tennis-3d.vercel.app/](https://hyper-tennis-3d.vercel.app/)**
+
+### 💻 Play Locally
 No build step or Node dependencies required! Simply clone and open:
 
 ```bash
@@ -70,6 +78,7 @@ cd hyper-tennis-3d
 - **Audio Engine**: Web Audio API Procedural Synthesizers & Web Speech API
 - **Physics**: Custom Magnus Effect Ball Aerodynamics & Raycast Net Collision
 - **UI & HUD**: Modern CSS3 Glassmorphism HUD overlay
+- **Deployment**: [Vercel](https://vercel.com/)
 
 ---
 

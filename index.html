@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grand Slam 3D - Ultra-Realistic Tennis Simulation</title>
+  <meta name="description" content="Photorealistic 3D tennis game with aerodynamic Magnus spin physics, high-IQ pro AI, and famous worldwide championship courts.">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Three.js UMD library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- TV Broadcast HUD Overlay -->
+  <div id="ui-overlay">
+    
+    <!-- Top Broadcast Header -->
+    <header class="top-broadcast-bar">
+      
+      <!-- Tournament Info Badge & Quick Venue Selector -->
+      <div class="top-left-section interactive">
+        <div class="tournament-badge" id="tournament-badge-btn" title="Click to open Location Gallery">
+          <div class="tournament-icon"></div>
+          <div class="tournament-info">
+            <span class="tournament-title" id="tournament-title">NEW YORK OPEN</span>
+            <span class="tournament-location" id="tournament-location">Arthur Ashe Stadium</span>
+          </div>
+        </div>
+
+        <!-- 1-Click Quick Venue Switcher -->
+        <div class="quick-venue-selector" id="quick-venue-selector">
+          <button type="button" class="venue-pill-btn active" data-loc="NEW_YORK">🗽 New York</button>
+          <button type="button" class="venue-pill-btn" data-loc="LOS_ANGELES">🌴 Los Angeles</button>
+          <button type="button" class="venue-pill-btn" data-loc="SEATTLE">🌲 Seattle</button>
+          <button type="button" class="venue-pill-btn" data-loc="DALLAS">🏙️ Dallas</button>
+        </div>
+      </div>
+
+      <!-- Grand Slam Official Scoreboard -->
+      <div class="grand-slam-scoreboard interactive">
+        <div class="scoreboard-header">
+          <span>MEN'S CHAMPIONSHIP FINAL</span>
+          <div class="sets-header">
+            <span>SET</span>
+            <span>PTS</span>
+          </div>
+        </div>
+        
+        <!-- Player Row -->
+        <div class="scoreboard-row serving" id="player-score-row">
+          <div class="serve-dot"></div>
+          <div class="player-name-cell">
+            <span class="country-flag">🇺🇸</span>
+            <span class="player-name">PLAYER 1</span>
+          </div>
+          <div class="set-score" id="player-set1">0</div>
+          <div></div>
+          <div class="game-point" id="player-point">0</div>
+        </div>
+
+        <!-- AI Opponent Row -->
+        <div class="scoreboard-row" id="ai-score-row">
+          <div class="serve-dot"></div>
+          <div class="player-name-cell">
+            <span class="country-flag">🇨🇭</span>
+            <span class="player-name">PRO COMPUTER</span>
+          </div>
+          <div class="set-score" id="ai-set1">0</div>
+          <div></div>
+          <div class="game-point" id="ai-point">0</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions (Top Right) -->
+      <div class="top-controls">
+        <!-- 360 Free Look Eye Button -->
+        <button type="button" class="btn-icon interactive btn-freelook-highlight" id="btn-freelook" title="360° Free Look Orbit Camera (Drag to look around)" aria-label="360 View">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+
+        <!-- Location Venue Picker Button -->
+        <button type="button" class="btn-icon interactive" id="btn-locations" title="Change Location / Court" aria-label="Change Location">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        </button>
+
+        <!-- Match Stats Button -->
+        <button type="button" class="btn-icon interactive" id="btn-stats" title="Match Statistics" aria-label="Match Statistics">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </button>
+
+        <!-- Audio Toggle Button -->
+        <button type="button" class="btn-icon interactive" id="btn-audio" title="Toggle Sound / Audio" aria-label="Toggle Sound">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+
+        <!-- Help / Controls Button -->
+        <button type="button" class="btn-icon interactive" id="btn-help" title="Controls & Mechanics" aria-label="How to play">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+
+        <!-- Restart Match Button -->
+        <button type="button" class="btn-icon interactive" id="btn-restart" title="Restart Match" aria-label="Restart Match">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Broadcast HUD (Feedback & Banner) -->
+    <div class="center-broadcast-hud">
+      <div class="shot-feedback-pill" id="shot-feedback-pill">PERFECT! TOPSPIN</div>
+      <div class="announcement-banner" id="announcement-banner">SERVICE: 1ST SERVE</div>
+    </div>
+
+    <!-- Bottom Broadcast Bar -->
+    <footer class="bottom-broadcast-bar">
+      
+      <!-- Serve Speed Radar Gun -->
+      <div class="serve-radar-box interactive">
+        <span class="radar-label">SERVE RADAR</span>
+        <div class="radar-speed-row">
+          <span class="radar-speed" id="radar-speed">124</span>
+          <span class="radar-unit">MPH</span>
+        </div>
+        <span class="radar-type" id="radar-type">FLAT SERVE • 200 KM/H</span>
+      </div>
+
+      <!-- Player Power & Aim Strike HUD -->
+      <div class="player-strike-hud interactive">
+        <div class="power-charge-wrapper">
+          <div class="power-charge-bar" id="power-charge-bar"></div>
+          <div class="sweet-spot-marker" title="Sweet Spot"></div>
+        </div>
+        <div class="control-tips">
+          [WASD/Arrows] Move • [SPACE/J] Topspin • [K] Slice • [L] Flat • [I] Lob • [O] Drop • [C] Cam
+        </div>
+      </div>
+
+      <!-- Camera Mode Switcher -->
+      <div class="bottom-right-panel interactive">
+        <button type="button" class="camera-mode-badge interactive" id="camera-mode-badge" title="Click or press 'C' to cycle camera">
+          CAM: BROADCAST
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Hawk-Eye 3D Electronic Review Overlay -->
+  <div id="hawkeye-overlay">
+    <div class="hawkeye-container">
+      <div class="hawkeye-title-badge">
+        <span>HAWK-EYE OFFICIAL REVIEW</span>
+      </div>
+      <div class="hawkeye-decision-card">
+        <div class="hawkeye-decision in" id="hawkeye-decision">IN</div>
+        <div class="hawkeye-distance" id="hawkeye-distance">4 CM INSIDE LINE</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Locations / Tournament Selection Modal -->
+  <div class="modal-backdrop" id="locations-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          Select Tournament Venue
+        </h2>
+        <button type="button" class="modal-close-btn" id="close-locations-btn" title="Close" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="location-grid" id="location-grid">
+        <!-- Dynamically rendered location cards -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="modal-footer-close-btn" id="footer-close-locations-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Statistics Modal -->
+  <div class="modal-backdrop" id="stats-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Match Statistics
+        </h2>
+        <button type="button" class="modal-close-btn" id="close-stats-btn" title="Close" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="stats-grid">
+        <span class="stats-player-val" id="stats-player-aces">0</span>
+        <span class="stats-category">Aces</span>
+        <span class="stats-ai-val" id="stats-ai-aces">0</span>
+
+        <span class="stats-player-val" id="stats-player-winners">0</span>
+        <span class="stats-category">Winners</span>
+        <span class="stats-ai-val" id="stats-ai-winners">0</span>
+
+        <span class="stats-player-val" id="stats-player-errors">0</span>
+        <span class="stats-category">Unforced Errors</span>
+        <span class="stats-ai-val" id="stats-ai-errors">0</span>
+
+        <span class="stats-player-val" style="grid-column: 1 / -1; text-align: center;" id="stats-longest-rally">0 SHOTS</span>
+        <span class="stats-category" style="grid-column: 1 / -1;">Longest Rally</span>
+      </div>
+
+      <div class="settings-group" style="margin-top: 1rem;">
+        <label class="settings-label">AI Opponent Difficulty</label>
+        <div class="pill-selector">
+          <button type="button" class="pill-btn btn-diff" data-diff="CLUB_PRO">Club Pro</button>
+          <button type="button" class="pill-btn btn-diff" data-diff="TOURNAMENT_SEED">Tournament Seed</button>
+          <button type="button" class="pill-btn btn-diff active" data-diff="GRAND_SLAM_LEGEND">Grand Slam Legend</button>
+        </div>
+      </div>
+
+      <div class="settings-group" style="margin-top: 1rem;">
+        <label class="settings-label">Movement Control Mode</label>
+        <div class="pill-selector">
+          <button type="button" class="pill-btn" id="btn-invert-controls" title="Toggle inverted directional controls">Invert Controls: OFF</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="modal-footer-close-btn" id="footer-close-stats-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Controls Modal -->
+  <div class="modal-backdrop" id="help-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Game Controls &amp; Physics
+        </h2>
+        <button type="button" class="modal-close-btn" id="close-help-btn" title="Close" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="keybind-grid">
+        <div class="key-badge">W A S D / Arrows</div>
+        <div class="key-desc"><strong>Move Player</strong>: A/Left = Left, D/Right = Right, W/Up = Forward, S/Down = Backward</div>
+
+        <div class="key-badge">Shift</div>
+        <div class="key-desc">Sprint / Fast court coverage</div>
+
+        <div class="key-badge">Space / J</div>
+        <div class="key-desc"><strong>Topspin</strong> (Heavy forward rotation, dips down over net, kicks high on bounce)</div>
+
+        <div class="key-badge">K</div>
+        <div class="key-desc"><strong>Slice / Backspin</strong> (Low floating trajectory, sharp low skid on bounce)</div>
+
+        <div class="key-badge">L</div>
+        <div class="key-desc"><strong>Flat Drive / Rocket</strong> (Maximum forward speed and power)</div>
+
+        <div class="key-badge">I</div>
+        <div class="key-desc"><strong>Lob</strong> (High arc to clear net rushers)</div>
+
+        <div class="key-badge">O</div>
+        <div class="key-desc"><strong>Drop Shot</strong> (Soft touch that stops short near the net with backspin)</div>
+
+        <div class="key-badge">C</div>
+        <div class="key-desc"><strong>Switch Camera Angle</strong> (Broadcast TV, Dynamic Action, 3rd-Person, 1st-Person)</div>
+      </div>
+
+      <div class="settings-group" style="margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+        <h3 style="color: var(--accent-gold); font-size: 1.1rem; margin-bottom: 0.4rem;">🎾 Serving &amp; Sweet-Spot Mechanics</h3>
+        <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
+          When serving, press <strong>Space</strong> to toss the ball into the air. Strike near the apex of the toss for a 125+ MPH bullet serve! In rallies, charge your shot and release inside the <em>Sweet Spot</em> zone for pinpoint accuracy.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="modal-footer-close-btn" id="footer-close-help-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified Standalone Game Engine -->
+  <script src="js/tennis_game.js"></script>
+</body>
+</html>
